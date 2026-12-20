@@ -1,0 +1,621 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Копилка</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{
+box-sizing:border-box;
+-webkit-tap-highlight-color:transparent;
+}
+body{
+margin:0;
+background:#090d16;
+color:#fff;
+font-family:Arial,sans-serif;
+padding:18px;
+padding-bottom:50px;
+}
+.app{
+max-width:520px;
+margin:auto;
+}
+.header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+margin:10px 0 24px;
+}
+.logo{
+font-size:24px;
+font-weight:800;
+}
+.badge{
+background:#16392e;
+color:#63efad;
+padding:8px 12px;
+border-radius:20px;
+font-size:12px;
+}
+.card{
+background:linear-gradient(135deg,#6438df,#3248be);
+border-radius:26px;
+padding:24px;
+box-shadow:0 12px 35px #4326af35;
+position:relative;
+overflow:hidden;
+}
+.card:before{
+content:"";
+position:absolute;
+width:180px;
+height:180px;
+background:#ffffff10;
+border-radius:50%;
+right:-50px;
+top:-60px;
+pointer-events:none;
+}
+.muted{
+color:#969fb5;
+font-size:14px;
+}
+.card .muted{
+color:#dedaff;
+}
+.balance{
+font-size:34px;
+font-weight:800;
+margin:12px 0;
+overflow-wrap:anywhere;
+}
+.goalname{
+font-size:20px;
+font-weight:bold;
+margin-bottom:22px;
+overflow-wrap:anywhere;
+}
+.progress{
+height:10px;
+border-radius:20px;
+background:#ffffff30;
+margin:18px 0 10px;
+overflow:hidden;
+}
+.fill{
+height:100%;
+background:#73ffc5;
+border-radius:20px;
+width:0;
+transition:width .6s;
+}
+.row{
+display:flex;
+justify-content:space-between;
+gap:12px;
+align-items:center;
+}
+.panel{
+background:#141b29;
+border:1px solid #202a3c;
+border-radius:22px;
+padding:18px;
+margin-top:16px;
+}
+.debt{
+background:linear-gradient(120deg,#321a25,#231722);
+border:1px solid #5c293d;
+}
+.red{
+color:#ff708b;
+}
+.green{
+color:#54e9a3;
+}
+.amount{
+font-size:26px;
+font-weight:bold;
+margin-top:10px;
+overflow-wrap:anywhere;
+}
+h3{
+margin:0 0 15px;
+font-size:18px;
+}
+button{
+border:0;
+border-radius:16px;
+padding:16px;
+font-weight:bold;
+font-size:16px;
+cursor:pointer;
+color:white;
+background:#6945ee;
+width:100%;
+transition:transform .15s;
+}
+button:active{
+transform:scale(.96);
+}
+button:disabled{
+opacity:.5;
+}
+.plus{
+background:linear-gradient(135deg,#149f70,#15ba7e);
+}
+.minus{
+background:linear-gradient(135deg,#dc4563,#b22c54);
+}
+.actions{
+display:flex;
+gap:12px;
+margin-top:18px;
+}
+input{
+width:100%;
+background:#0b111d;
+border:1px solid #303c55;
+border-radius:16px;
+padding:17px;
+font-size:18px;
+color:white;
+outline:none;
+margin:8px 0 14px;
+}
+input:focus{
+border-color:#896bff;
+}
+.quick{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:8px;
+margin-bottom:15px;
+}
+.quick button{
+background:#232d41;
+font-size:13px;
+padding:12px 5px;
+}
+.small{
+font-size:13px;
+line-height:1.6;
+color:#98a5bf;
+}
+.hidden{
+display:none!important;
+}
+.cancel{
+background:#263146;
+margin-top:10px;
+}
+.notice{
+border-radius:15px;
+padding:14px;
+background:#222d43;
+margin:12px 0;
+font-size:14px;
+line-height:1.6;
+}
+.history{
+padding:14px 0;
+border-bottom:1px solid #283044;
+}
+.history:last-child{
+border:0;
+}
+.history .date{
+color:#8995ae;
+font-size:12px;
+margin-top:5px;
+}
+#error{
+color:#ff718b;
+font-size:14px;
+margin:12px 0;
+}
+.pig{
+font-size:65px;
+text-align:center;
+margin:15px;
+}
+.center{
+text-align:center;
+}
+.footer{
+text-align:center;
+font-size:12px;
+color:#66718a;
+margin-top:25px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="header">
+<div class="logo">🐷 Копилка</div>
+<div class="badge">● Онлайн</div>
+</div>
+
+<div id="create" class="hidden">
+<div class="panel">
+<div class="pig">🐷</div>
+<h2 class="center">Новая цель</h2>
+<p class="small center">
+Создай цель и начни копить на свою мечту
+</p>
+
+<label class="muted">Название цели</label>
+<input id="name" maxlength="40"
+placeholder="Например: Новый телефон">
+
+<label class="muted">Сумма цели</label>
+<input id="target" inputmode="decimal"
+placeholder="50 000 ₽">
+
+<button onclick="createGoal()">
+🎯 Создать копилку
+</button>
+</div>
+</div>
+
+<div id="main" class="hidden">
+<div class="card">
+<div class="goalname" id="goalname"></div>
+<div class="muted">Накоплено</div>
+<div class="balance" id="balance">0 ₽</div>
+
+<div class="progress">
+<div class="fill" id="fill"></div>
+</div>
+<div class="row">
+<span id="percent">0%</span>
+<span id="targetText"></span>
+</div>
+</div>
+
+<div class="panel debt">
+<div class="row">
+<div>
+<div class="muted">💳 Нужно вернуть</div>
+<div class="amount red" id="debt">0 ₽</div>
+</div>
+<div style="font-size:35px">💸</div>
+</div>
+<p class="small" id="debtInfo"></p>
+</div>
+
+<div class="panel">
+<div class="row">
+<span class="muted">🎯 Осталось накопить</span>
+<strong id="remaining"></strong>
+</div>
+</div>
+
+<div class="actions">
+<button class="plus" onclick="openForm('deposit')">
+＋ Пополнить
+</button>
+<button class="minus" onclick="openForm('withdraw')">
+− Снять
+</button>
+</div>
+
+<div id="operation" class="panel hidden">
+<h3 id="operationTitle"></h3>
+
+<label class="muted">Введите сумму</label>
+
+<input id="money"
+inputmode="decimal"
+placeholder="0.00 ₽"
+oninput="preview()">
+
+<div class="quick">
+<button onclick="quick(100)">100 ₽</button>
+<button onclick="quick(500)">500 ₽</button>
+<button onclick="quick(1000)">1 000 ₽</button>
+<button onclick="quick(2000)">2 000 ₽</button>
+</div>
+
+<div class="notice" id="preview"></div>
+
+<button id="confirm" onclick="submitOperation()">
+Подтвердить
+</button>
+
+<button class="cancel" onclick="closeForm()">
+Отмена
+</button>
+</div>
+<div class="panel">
+<h3>📜 Последние операции</h3>
+<div id="history"></div>
+</div>
+
+<div class="panel">
+<h3>📋 Правила копилки</h3>
+<div class="small">
+🟢 Пополнение уменьшает долг.<br><br>
+🔴 Снятие от 0.01 до 1 999.99 ₽
+начисляет долг ×2.<br><br>
+🟡 Снятие от 2 000 ₽
+начисляет долг ×1.<br><br>
+🪙 Копейки учитываются полностью.
+</div>
+</div>
+</div>
+
+<div id="error"></div>
+
+<div class="footer">
+🐷 Копилка • Личный учёт накоплений
+</div>
+</div>
+
+<script>
+const tg=window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+try{
+tg.setHeaderColor('#090d16');
+tg.setBackgroundColor('#090d16');
+}catch(e){}
+
+const $=id=>document.getElementById(id);
+
+let data={};
+let mode='';
+let busy=false;
+
+const params=new URLSearchParams(
+location.hash.substring(1)
+);
+
+try{
+data=JSON.parse(params.get('d')||'{}');
+}catch(e){}
+
+function money(n){
+return new Intl.NumberFormat('ru-RU',{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+}).format(n/100)+' ₽';
+}
+
+function parseMoney(value){
+let s=value.trim()
+.replace(/\s/g,'')
+.replace(',','.');
+
+if(!/^\d{1,9}(\.\d{1,2})?$/.test(s))
+return 0;
+
+let p=s.split('.');
+return Number(p[0])*100+
+Number((p[1]||'').padEnd(2,'0'));
+}
+
+function error(text){
+$('error').textContent=text;
+if(text){
+$('error').scrollIntoView({behavior:'smooth'});
+}
+}
+function render(){
+if(!data.id){
+$('create').classList.remove('hidden');
+return;
+}
+
+$('main').classList.remove('hidden');
+
+$('goalname').textContent='🎯 '+data.name;
+$('balance').textContent=money(data.balance);
+$('debt').textContent=money(data.debt);
+
+$('targetText').textContent=
+'из '+money(data.target);
+
+let percent=data.balance/data.target*100;
+
+$('percent').textContent=
+percent.toFixed(2)+'%';
+
+$('fill').style.width=
+Math.min(percent,100)+'%';
+
+$('remaining').textContent=
+money(Math.max(data.target-data.balance,0));
+
+$('debtInfo').textContent=data.debt>0
+?'Следующее пополнение уменьшит задолженность.'
+:'Отлично! У тебя нет долгов. 🎉';
+
+const history=$('history');
+history.replaceChildren();
+
+if(!data.history || !data.history.length){
+history.textContent='Операций пока нет';
+history.className='small';
+return;
+}
+
+for(let item of data.history){
+
+let box=document.createElement('div');
+box.className='history';
+
+let row=document.createElement('div');
+row.className='row';
+
+let label=document.createElement('span');
+let value=document.createElement('strong');
+
+let plus=item[0]==='deposit';
+
+label.textContent=plus
+?'📥 Пополнение':'📤 Снятие';
+
+value.className=plus?'green':'red';
+
+value.textContent=
+(plus?'+':'−')+money(item[1]);
+
+row.append(label,value);
+box.append(row);
+
+let date=document.createElement('div');
+date.className='date';
+date.textContent=item[2];
+
+box.append(date);
+history.append(box);
+}
+}
+function openForm(action){
+mode=action;
+
+$('operation').classList.remove('hidden');
+$('money').value='';
+
+$('operationTitle').textContent=
+mode==='deposit'
+?'💰 Пополнение':'💸 Снятие';
+
+$('confirm').textContent=
+mode==='deposit'
+?'Подтвердить пополнение'
+:'Подтвердить снятие';
+
+$('confirm').className=
+mode==='deposit'?'plus':'minus';
+
+error('');
+preview();
+
+$('operation').scrollIntoView({
+behavior:'smooth'
+});
+}
+
+function closeForm(){
+$('operation').classList.add('hidden');
+error('');
+}
+
+function quick(value){
+$('money').value=value;
+preview();
+}
+
+function preview(){
+let amount=parseMoney($('money').value);
+
+if(!amount){
+$('preview').textContent=
+'Введите сумму от 0.01 ₽';
+return;
+}
+
+if(mode==='withdraw'){
+
+let multiplier=amount<200000?2:1;
+let debt=amount*multiplier;
+
+if(amount>data.balance){
+$('preview').textContent=
+'❌ Недостаточно накоплений';
+return;
+}
+
+$('preview').innerHTML=
+'Коэффициент: ×'+multiplier+
+'<br>Начислится долг: <b class="red">'+
+money(debt)+'</b>'+
+'<br>Общий долг: '+money(data.debt+debt)+
+'<br>Остаток: '+money(data.balance-amount);
+
+}else{
+
+let paid=Math.min(data.debt,amount);
+
+$('preview').innerHTML=
+'Будет накоплено: <b class="green">'+
+money(data.balance+amount)+'</b>'+
+'<br>Погашение долга: '+money(paid)+
+'<br>Оставшийся долг: '+
+money(data.debt-paid);
+}
+}
+function send(payload){
+if(busy)return;
+
+if(!tg.initData && tg.platform==='unknown'){
+error('Открой приложение через кнопку Telegram-бота');
+return;
+}
+
+busy=true;
+
+try{
+tg.sendData(JSON.stringify(payload));
+}catch(e){
+busy=false;
+error('Не удалось отправить данные. Открой приложение через бота.');
+}
+
+setTimeout(()=>{busy=false;},4000);
+}
+
+function createGoal(){
+let name=$('name').value.trim();
+let target=parseMoney($('target').value);
+
+if(!name){
+error('Введите название цели');
+return;
+}
+
+if(target<1){
+error('Введите правильную сумму цели');
+return;
+}
+
+send({
+action:'create',
+name:name,
+amount:target
+});
+}
+
+function submitOperation(){
+const amount=parseMoney($('money').value);
+
+if(amount<1){
+error('Минимальная сумма 0.01 ₽');
+return;
+}
+
+if(mode==='withdraw' && amount>data.balance){
+error('Недостаточно денег в копилке');
+return;
+}
+
+send({
+action:mode,
+id:data.id,
+version:data.version,
+amount:amount
+});
+}
+
+render();
+</script>
+</body>
+</html>
