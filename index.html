@@ -352,7 +352,7 @@ placeholder="50 000 ₽">
 🏦 Доход с накоплений
 </div>
 <div class="bank-rate" id="bankRate">
-12% годовых
+11.5% годовых
 </div>
 </div>
 
@@ -531,7 +531,7 @@ function calculateForecast(balance,days,rate){
     for(let i=0;i<days;i++){
 
         let income=Math.floor(
-            (current*rate+18250)/36500
+            (current*Math.round(rate*100)+1825000)/3650000
         );
 
         current+=income;
@@ -544,7 +544,7 @@ function renderBank(){
 
     const bank=data.bank||{};
 
-    const rate=bank.rate??12;
+    const rate=bank.rate??11.5;
 
     const balance=data.balance||0;
 
